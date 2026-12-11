@@ -236,6 +236,15 @@ details p{margin:0 0 16px;color:var(--muted);font-size:.96rem}
 .form-card .field{margin-bottom:16px}
 .form-card label{display:block;font-weight:700;font-size:.9rem;margin-bottom:7px}
 .form-card input,.form-card select{width:100%;border:1.5px solid var(--line);background:var(--bg);color:var(--ink);border-radius:11px;padding:11px 14px}
+.form-card textarea{width:100%;border:1.5px solid var(--line);background:var(--bg);color:var(--ink);border-radius:11px;padding:11px 14px;resize:vertical}
+.form-card .consent{display:flex;gap:10px;align-items:flex-start;font-size:.88rem;color:var(--muted);margin:4px 0 14px}
+.form-card .consent input{width:auto;margin-top:3px}
+.form-card .consent label{font-weight:500;margin:0}
+.form-card .privacy{font-size:.84rem;color:var(--muted);margin:12px 0 0}
+.form-card .fallback{font-size:.84rem;margin:10px 0 0}
+.form-card .form-status{margin-top:12px;font-weight:600}
+.form-card .form-status.error{color:var(--danger)}
+.hp{position:absolute;left:-9999px;top:-9999px;height:0;overflow:hidden}
 .form-card .btn{width:100%}
 .profile-out{display:none;margin-top:18px;background:var(--green-soft);border-radius:12px;padding:16px}
 .profile-out.show{display:block}
@@ -618,34 +627,58 @@ footer .wrap{display:flex;flex-wrap:wrap;gap:8px 30px;justify-content:space-betw
 
       <div class="form-card">
         <h3>Prepara tu prueba gratuita</h3>
-        <p class="fp">Rellena tu perfil y genera tu alerta: el agente de tu provincia, con cobertura de todo el sector público, y un sector para los 30 días de prueba, sin tarjeta.</p>
-        <form id="profile-form">
+        <p class="fp">Déjanos tus datos y activamos tu prueba: el agente de tu provincia, con cobertura de todo el sector público, y un sector para los 30 días de prueba, sin tarjeta.</p>
+        <form id="profile-form" action="https://docs.google.com/forms/d/e/1FAIpQLScP4zeJi13pSbVrXmjEYcb-07E61ekdSTuhpPkItlWxvNz_GQ/formResponse" method="post" target="licita52-hidden-frame">
           <div class="field">
             <label for="f-empresa">Empresa</label>
-            <input id="f-empresa" type="text" placeholder="Nombre de tu empresa" autocomplete="organization">
+            <input id="f-empresa" name="entry.340249066" type="text" placeholder="Nombre de tu empresa" autocomplete="organization" required>
+          </div>
+          <div class="field">
+            <label for="f-email">Email de contacto</label>
+            <input id="f-email" name="entry.592496455" type="email" placeholder="tu@empresa.es" autocomplete="email" required>
+          </div>
+          <div class="field">
+            <label for="f-telefono">Teléfono (opcional)</label>
+            <input id="f-telefono" name="entry.202714343" type="tel" placeholder="600 000 000" autocomplete="tel">
           </div>
           <div class="field">
             <label for="f-sector">Sector principal</label>
-            <select id="f-sector"></select>
+            <select id="f-sector" name="entry.886705624" required></select>
           </div>
           <div class="field">
             <label for="f-zona">Tu provincia (tu agente local)</label>
-            <select id="f-zona"></select>
+            <select id="f-zona" name="entry.186253819" required></select>
           </div>
           <div class="field">
             <label for="f-tipo">Quiero recibir</label>
-            <select id="f-tipo">
+            <select id="f-tipo" name="entry.1641266879" required>
               <option>Licitaciones y ayudas</option>
               <option>Solo licitaciones</option>
               <option>Solo ayudas</option>
             </select>
           </div>
-          <button class="btn btn-primary" type="submit">Generar mi perfil de prueba</button>
+          <div class="field">
+            <label for="f-notas">¿Algo más que debamos saber? (opcional)</label>
+            <textarea id="f-notas" name="entry.919640142" rows="3" placeholder="Zonas donde trabajáis, importe típico, palabras clave…"></textarea>
+          </div>
+          <div class="consent">
+            <input id="f-consent" name="entry.8215176" type="checkbox" value="Acepto que Licita52 use estos datos para gestionar mi prueba gratuita y enviarme alertas de licitaciones y ayudas relacionadas con mi perfil. Puedo pedir la baja en info@licita52.com." required>
+            <label for="f-consent">Acepto que Licita52 use estos datos para gestionar mi prueba gratuita y enviarme alertas de licitaciones y ayudas relacionadas con mi perfil. Puedo pedir la baja en info@licita52.com.</label>
+          </div>
+          <div class="hp" aria-hidden="true"><label>Deja este campo vacío<input id="f-web" type="text" tabindex="-1" autocomplete="off"></label></div>
+          <input type="hidden" name="fvv" value="1">
+          <input type="hidden" name="pageHistory" value="0">
+          <button class="btn btn-primary" type="submit" id="submit-trial">Activar mi prueba gratuita</button>
+          <p class="privacy">Usaremos estos datos solo para gestionar tu prueba gratuita y enviarte las alertas que pidas. Sin tarjeta y sin cargo automático al terminar. Puedes pedir la baja o la supresión de tus datos en info@licita52.com.</p>
+          <p class="fallback">Si el envío falla, puedes registrarte también desde <a href="https://docs.google.com/forms/d/e/1FAIpQLScP4zeJi13pSbVrXmjEYcb-07E61ekdSTuhpPkItlWxvNz_GQ/viewform" rel="noopener">este enlace alternativo</a>.</p>
+          <div class="form-status" id="form-status" role="status" aria-live="polite"></div>
         </form>
+        <iframe name="licita52-hidden-frame" id="licita52-hidden-frame" title="Envío del registro" style="display:none"></iframe>
         <div class="profile-out" id="profile-out">
+          <strong>Solicitud recibida ✓</strong>
+          <p id="success-text">Gracias. Hemos recibido tu solicitud de prueba gratuita de 30 días sin tarjeta. Te escribiremos desde info@licita52.com para activar tu perfil. Si durante la prueba no recibes ninguna oportunidad que encaje, te la ampliamos gratis hasta la primera.</p>
           <pre id="profile-text"></pre>
-          <button class="btn btn-ghost" type="button" id="copy-profile">Copiar perfil</button>
-          <span id="copy-msg" role="status" style="margin-left:10px;font-weight:600"></span>
+          <button class="btn btn-ghost" type="button" id="new-request">Enviar otra solicitud</button>
         </div>
       </div>
     </div>
@@ -901,34 +934,44 @@ footer .wrap{display:flex;flex-wrap:wrap;gap:8px 30px;justify-content:space-betw
   SECTORS.forEach(function(s){
     var o = document.createElement("option"); o.textContent = s; sectorSelect.appendChild(o);
   });
+  var otro = document.createElement("option"); otro.textContent = "Otro"; sectorSelect.appendChild(otro);
   var form = document.getElementById("profile-form");
   var out = document.getElementById("profile-out");
   var outText = document.getElementById("profile-text");
+  var submitted = false;
+  var statusBox = document.getElementById("form-status");
+  var submitBtn = document.getElementById("submit-trial");
   form.addEventListener("submit", function(e){
-    e.preventDefault();
-    var empresa = document.getElementById("f-empresa").value.trim() || "Mi empresa";
+    if (document.getElementById("f-web").value){ e.preventDefault(); return; }
+    if (!form.checkValidity()){ e.preventDefault(); form.reportValidity(); return; }
+    submitted = true;
+    submitBtn.disabled = true;
+    submitBtn.textContent = "Enviando…";
+    statusBox.className = "form-status";
+    statusBox.textContent = "Enviando tu solicitud…";
     outText.textContent =
       "PRUEBA GRATUITA — 30 DÍAS, SIN TARJETA\n" +
-      "Garantía de primera oportunidad: si en 30 días no llega ninguna oportunidad que encaje, la prueba se amplía gratis hasta que llegue la primera.\n" +
-      "Empresa: " + empresa + "\n" +
+      "Empresa: " + document.getElementById("f-empresa").value.trim() + "\n" +
+      "Email: " + document.getElementById("f-email").value.trim() + "\n" +
       "Sector: " + sectorSelect.value + "\n" +
       "Provincia / agente local: " + document.getElementById("f-zona").value + "\n" +
       "Quiero recibir: " + document.getElementById("f-tipo").value + "\n" +
-      "Alcance: todo el sector público (local, provincial, autonómico y estatal, y sus organismos y sociedades participadas)\n" +
-      "Después de la prueba: suscripción mensual sin permanencia (desde 49 €/mes).";
-    out.classList.add("show");
-    document.getElementById("copy-msg").textContent = "";
+      "Garantía: si en 30 días no llega ninguna oportunidad que encaje, la prueba se amplía gratis hasta la primera.";
   });
-  document.getElementById("copy-profile").addEventListener("click", function(){
-    var msg = document.getElementById("copy-msg");
-    function done(){ msg.textContent = "Copiado ✓"; }
-    if (navigator.clipboard && navigator.clipboard.writeText){
-      navigator.clipboard.writeText(outText.textContent).then(done, function(){ msg.textContent = "Selecciona el texto y cópialo"; });
-    } else {
-      var range = document.createRange(); range.selectNodeContents(outText);
-      var sel = window.getSelection(); sel.removeAllRanges(); sel.addRange(range);
-      msg.textContent = "Texto seleccionado, cópialo";
-    }
+  document.getElementById("licita52-hidden-frame").addEventListener("load", function(){
+    if (!submitted) return;
+    submitted = false;
+    form.style.display = "none";
+    out.classList.add("show");
+    out.scrollIntoView({behavior:"smooth", block:"center"});
+  });
+  document.getElementById("new-request").addEventListener("click", function(){
+    form.reset();
+    form.style.display = "";
+    out.classList.remove("show");
+    submitBtn.disabled = false;
+    submitBtn.textContent = "Activar mi prueba gratuita";
+    statusBox.textContent = "";
   });
 })();
 </script>
