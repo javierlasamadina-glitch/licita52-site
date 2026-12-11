@@ -1,0 +1,923 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="light dark">
+<link rel="icon" href="data:,">
+<title>Alertas de licitaciones y ayudas para pymes</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;500;600;700;800&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#f2f5f1; --surface:#ffffff; --surface2:#e9efe9; --ink:#15211b; --muted:#5b6b61;
+  --line:#d7e0d8; --primary:#0d5c46; --primary-ink:#ffffff; --accent:#e39a12; --accent-soft:#fdf0d3;
+  --green-soft:#dff0e6; --danger:#b3402a; --panel:#0d3b2e; --panel-ink:#eef6f0; --panel-muted:#a9c6b6;
+  --shadow:0 18px 44px rgba(18,45,34,.13); --radius:18px;
+}
+@media (prefers-color-scheme:dark){
+  :root{
+    --bg:#0d1411; --surface:#16201a; --surface2:#1c2921; --ink:#edf4ee; --muted:#a7b8ac;
+    --line:#2b3b31; --primary:#2fae82; --primary-ink:#07130d; --accent:#f0b23e; --accent-soft:#3a2d10;
+    --green-soft:#173528; --danger:#ff9a82; --panel:#0a2e23; --panel-ink:#eef6f0; --panel-muted:#a9c6b6;
+    --shadow:0 18px 44px rgba(0,0,0,.4);
+  }
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}*{transition:none!important}}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:Archivo,system-ui,-apple-system,"Segoe UI",sans-serif;line-height:1.55;
+  padding-bottom:max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px))}
+button,input,select,textarea{font:inherit}
+button,[role="button"],select,summary,input:not([type="checkbox"],[type="radio"]){min-height:2.75rem}
+a{color:var(--primary)}
+.wrap{max-width:1120px;margin:0 auto;padding:0 20px}
+.mono{font-family:"IBM Plex Mono",ui-monospace,monospace}
+
+/* ---------- Hero ---------- */
+.hero{padding:52px 0 34px}
+.hero-grid{display:grid;grid-template-columns:1.05fr .95fr;gap:44px;align-items:center}
+.eyebrow{display:inline-flex;align-items:center;gap:8px;background:var(--green-soft);color:var(--primary);
+  font-weight:700;font-size:.82rem;padding:6px 12px;border-radius:999px}
+@media (prefers-color-scheme:dark){.eyebrow{color:#7fd8b4}}
+.eyebrow .dot{width:8px;height:8px;border-radius:50%;background:var(--accent)}
+h1{font-size:clamp(2.1rem,5.2vw,3.55rem);line-height:1.06;letter-spacing:-.02em;margin:18px 0 16px;font-weight:800}
+h1 .hl{color:var(--primary);box-shadow:inset 0 -.32em 0 var(--accent-soft)}
+@media (prefers-color-scheme:dark){h1 .hl{color:#5fd3a5}}
+.lede{font-size:1.13rem;color:var(--muted);margin:0 0 26px;max-width:34rem}
+.cta-row{display:flex;flex-wrap:wrap;gap:12px;align-items:center}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;border:0;cursor:pointer;text-decoration:none;
+  font-weight:700;border-radius:12px;padding:13px 22px;min-height:48px;transition:transform .15s ease,background .15s ease}
+.btn-primary{background:var(--primary);color:var(--primary-ink)}
+.btn-primary:hover{transform:translateY(-1px)}
+.btn-ghost{background:transparent;color:var(--ink);border:1.5px solid var(--line)}
+.cta-note{font-size:.9rem;color:var(--muted);margin-top:12px}
+.cta-note strong{color:var(--ink)}
+
+/* mock alert inbox */
+.inbox{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);box-shadow:var(--shadow);overflow:hidden}
+.inbox-head{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:14px 18px;border-bottom:1px solid var(--line);background:var(--surface2)}
+.inbox-head .t{font-weight:800;font-size:.95rem}
+.inbox-head .when{font-size:.8rem;color:var(--muted)}
+.alert-row{padding:16px 18px;border-bottom:1px solid var(--line)}
+.alert-row:last-child{border-bottom:0}
+.alert-top{display:flex;justify-content:space-between;gap:12px;align-items:flex-start}
+.alert-title{font-weight:700;line-height:1.3}
+.match{flex:none;font-family:"IBM Plex Mono",monospace;font-size:.78rem;font-weight:600;background:var(--green-soft);color:var(--primary);padding:3px 9px;border-radius:999px}
+@media (prefers-color-scheme:dark){.match{color:#7fd8b4}}
+.alert-meta{display:flex;flex-wrap:wrap;gap:6px 14px;font-size:.86rem;color:var(--muted);margin-top:6px}
+.alert-meta .amount{color:var(--ink);font-weight:700}
+.deadline{font-weight:700;color:var(--danger)}
+.deadline.ok{color:var(--primary)}
+@media (prefers-color-scheme:dark){.deadline.ok{color:#7fd8b4}}
+.tag{display:inline-block;font-size:.72rem;font-weight:700;letter-spacing:.04em;text-transform:uppercase;padding:2px 8px;border-radius:6px;background:var(--accent-soft);color:#8a5c05;margin-bottom:6px}
+@media (prefers-color-scheme:dark){.tag{color:var(--accent)}}
+.tag.ayuda{background:var(--green-soft);color:var(--primary)}
+@media (prefers-color-scheme:dark){.tag.ayuda{color:#7fd8b4}}
+
+/* sources strip */
+.sources{border-top:1px solid var(--line);border-bottom:1px solid var(--line);padding:18px 0;margin-top:26px}
+.sources p{margin:0 0 8px;font-size:.82rem;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--muted)}
+.sources ul{list-style:none;margin:0;padding:0;display:flex;flex-wrap:wrap;gap:8px 26px;font-weight:600;font-size:.95rem}
+
+/* ---------- Sections ---------- */
+section{padding:56px 0 8px}
+h2{font-size:clamp(1.6rem,3.6vw,2.3rem);line-height:1.15;letter-spacing:-.015em;margin:0 0 12px;font-weight:800}
+.sub{color:var(--muted);font-size:1.05rem;max-width:42rem;margin:0 0 30px}
+
+/* steps */
+.steps{display:grid;grid-template-columns:repeat(3,1fr);gap:0;border:1px solid var(--line);border-radius:var(--radius);background:var(--surface);overflow:hidden}
+.step{padding:26px 24px;border-right:1px solid var(--line)}
+.step:last-child{border-right:0}
+.step .num{font-family:"IBM Plex Mono",monospace;font-weight:600;color:var(--accent);font-size:.95rem}
+.step h3{margin:8px 0 8px;font-size:1.12rem}
+.step p{margin:0;color:var(--muted);font-size:.96rem}
+
+/* ---------- 52 agentes provinciales ---------- */
+.prov-grid{display:grid;grid-template-columns:1fr 1fr;gap:22px;align-items:start}
+.prov-picker{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);padding:24px}
+.prov-picker label{display:block;font-weight:700;font-size:.92rem;margin-bottom:9px}
+.prov-picker input{width:100%;border:1.5px solid var(--line);background:var(--bg);color:var(--ink);border-radius:11px;padding:11px 14px}
+.prov-chips{display:flex;flex-wrap:wrap;gap:7px;margin-top:16px;max-height:308px;overflow-y:auto;padding-right:4px}
+.prov-chip{border:1.5px solid var(--line);background:transparent;color:var(--ink);border-radius:999px;
+  padding:6px 12px;min-height:38px;cursor:pointer;font-weight:600;font-size:.86rem;transition:border-color .15s,background .15s,color .15s}
+.prov-chip:hover{border-color:var(--primary)}
+.prov-chip[aria-pressed="true"]{background:var(--primary);border-color:var(--primary);color:var(--primary-ink)}
+.prov-chip .pilot{color:var(--accent);font-weight:800}
+.prov-chip[aria-pressed="true"] .pilot{color:inherit}
+.prov-count{color:var(--muted);font-size:.88rem;margin:14px 0 0}
+.prov-card{background:var(--panel);color:var(--panel-ink);border-radius:var(--radius);padding:26px}
+.prov-head{display:flex;justify-content:space-between;align-items:flex-start;gap:14px;flex-wrap:wrap}
+.prov-status{display:inline-block;background:rgba(227,154,18,.18);color:var(--accent);font-weight:800;font-size:.78rem;padding:3px 10px;border-radius:999px}
+.prov-card h3{font-size:1.55rem;margin:10px 0 4px;letter-spacing:-.01em}
+.prov-tagline{color:var(--panel-muted);margin:0}
+.prov-url{background:rgba(255,255,255,.09);border:1px solid rgba(255,255,255,.16);border-radius:9px;padding:7px 12px;font-size:.88rem;white-space:nowrap}
+.prov-facts{margin:20px 0 0}
+.prov-facts div{border-top:1px solid rgba(255,255,255,.14);padding:14px 0 2px;margin-bottom:12px}
+.prov-facts dt{font-weight:800;font-size:.9rem;color:var(--accent)}
+.prov-facts dd{margin:4px 0 0;color:var(--panel-muted);font-size:.96rem}
+.hosting{margin-top:36px}
+.hosting h3{font-size:1.4rem;margin:0 0 8px;letter-spacing:-.01em}
+.hosting>p{color:var(--muted);max-width:46rem;margin:0}
+.hosting>p strong{color:var(--ink)}
+.arch{list-style:none;display:grid;grid-template-columns:repeat(3,1fr);gap:0;border:1px solid var(--line);
+  border-radius:var(--radius);background:var(--surface);overflow:hidden;padding:0;margin:22px 0 18px}
+.arch li{padding:24px;border-right:1px solid var(--line)}
+.arch li:last-child{border-right:0}
+.arch .num{font-family:"IBM Plex Mono",monospace;font-weight:600;color:var(--accent);font-size:.95rem}
+.arch h4{margin:8px 0 8px;font-size:1.05rem}
+.arch p{margin:0;color:var(--muted);font-size:.95rem}
+.rollout{color:var(--muted);margin:0}
+.rollout strong{color:var(--ink)}
+
+/* ---------- Demo configurator ---------- */
+.demo{background:var(--panel);color:var(--panel-ink);border-radius:26px;padding:38px;margin-top:8px}
+.demo h2{color:var(--panel-ink)}
+.demo .sub{color:var(--panel-muted)}
+.demo-grid{display:grid;grid-template-columns:.92fr 1.08fr;gap:34px;align-items:start}
+.field{margin-bottom:22px}
+.field>label,.field>.flabel{display:block;font-weight:700;font-size:.92rem;margin-bottom:10px}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{border:1.5px solid rgba(255,255,255,.28);background:transparent;color:var(--panel-ink);border-radius:999px;
+  padding:8px 15px;min-height:40px;cursor:pointer;font-weight:600;font-size:.9rem;transition:background .15s,color .15s,border-color .15s}
+.chip[aria-pressed="true"]{background:var(--accent);border-color:var(--accent);color:#241a02}
+.seg{display:flex;background:rgba(255,255,255,.1);border-radius:12px;padding:4px;gap:4px}
+.seg button{flex:1;border:0;background:transparent;color:var(--panel-ink);border-radius:9px;padding:9px 6px;cursor:pointer;font-weight:700;font-size:.92rem;min-height:44px}
+.seg button[aria-pressed="true"]{background:var(--panel-ink);color:#0d3b2e}
+.demo select,.demo input[type="text"]{width:100%;border:1.5px solid rgba(255,255,255,.28);background:rgba(255,255,255,.07);
+  color:var(--panel-ink);border-radius:12px;padding:11px 14px}
+.demo select option{color:#15211b}
+.demo input[type="text"]::placeholder{color:var(--panel-muted)}
+input[type="range"]{width:100%;accent-color:var(--accent);min-height:36px}
+.range-val{font-family:"IBM Plex Mono",monospace;font-weight:600;color:var(--accent)}
+.results-head{display:flex;justify-content:space-between;align-items:baseline;gap:12px;margin-bottom:14px;flex-wrap:wrap}
+.results-head .count{font-size:1.25rem;font-weight:800}
+.results-head .count span{color:var(--accent)}
+.results-head .hint{font-size:.85rem;color:var(--panel-muted)}
+.result{background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.14);border-radius:14px;padding:16px 18px;margin-bottom:10px}
+.result .alert-title{color:var(--panel-ink)}
+.result .alert-meta{color:var(--panel-muted)}
+.result .alert-meta .amount{color:var(--panel-ink)}
+.result .match{background:rgba(227,154,18,.18);color:var(--accent)}
+.result .deadline{color:#ffb59f}
+.result .deadline.ok{color:#7fd8b4}
+.result .why{font-size:.86rem;color:var(--panel-muted);margin-top:8px}
+.result .why strong{color:var(--panel-ink)}
+.empty{border:1.5px dashed rgba(255,255,255,.3);border-radius:14px;padding:26px;text-align:center;color:var(--panel-muted)}
+.empty strong{color:var(--panel-ink);display:block;margin-bottom:6px;font-size:1.05rem}
+
+/* ---------- Pricing ---------- */
+.billing-toggle{display:inline-flex;background:var(--surface2);border:1px solid var(--line);border-radius:999px;padding:4px;gap:4px;margin-bottom:28px}
+.billing-toggle button{border:0;background:transparent;color:var(--muted);font-weight:700;border-radius:999px;padding:9px 20px;cursor:pointer;min-height:44px}
+.billing-toggle button[aria-pressed="true"]{background:var(--primary);color:var(--primary-ink)}
+.billing-toggle .save{color:var(--accent);font-size:.85em}
+.plans{display:grid;grid-template-columns:repeat(3,1fr);gap:18px;align-items:stretch}
+.plan{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);padding:28px 26px;display:flex;flex-direction:column}
+.plan.featured{border:2px solid var(--primary);box-shadow:var(--shadow);position:relative}
+.plan .badge{position:absolute;top:-14px;left:26px;background:var(--accent);color:#241a02;font-weight:800;font-size:.78rem;padding:4px 12px;border-radius:999px}
+.plan h3{margin:0 0 4px;font-size:1.15rem}
+.plan .who{color:var(--muted);font-size:.92rem;margin:0 0 18px;min-height:2.7em}
+.price{display:flex;align-items:baseline;gap:6px}
+.price .n{font-size:2.6rem;font-weight:800;letter-spacing:-.02em}
+.price .per{color:var(--muted);font-weight:600}
+.price-note{font-size:.85rem;color:var(--muted);margin:2px 0 18px;min-height:1.3em}
+.plan ul{list-style:none;margin:0 0 24px;padding:0;display:grid;gap:10px;font-size:.95rem}
+.plan li{padding-left:26px;position:relative}
+.plan li::before{content:"✓";position:absolute;left:0;color:var(--primary);font-weight:800}
+.plan .btn{margin-top:auto;width:100%}
+.trial-line{text-align:center;color:var(--muted);margin-top:20px;font-size:.95rem}
+.trial-line strong{color:var(--ink)}
+
+/* trial timeline */
+.timeline{display:grid;grid-template-columns:repeat(4,1fr);gap:18px;margin-top:6px}
+.tl{border-top:3px solid var(--line);padding-top:16px;position:relative}
+.tl::before{content:"";position:absolute;top:-8px;left:0;width:13px;height:13px;border-radius:50%;background:var(--accent)}
+.tl .day{font-family:"IBM Plex Mono",monospace;font-weight:600;font-size:.85rem;color:var(--primary)}
+@media (prefers-color-scheme:dark){.tl .day{color:#7fd8b4}}
+.tl h3{margin:6px 0 6px;font-size:1.02rem}
+.tl p{margin:0;color:var(--muted);font-size:.93rem}
+
+/* ROI */
+.roi{display:grid;grid-template-columns:1fr 1fr;gap:34px;background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);padding:34px;align-items:center}
+.roi .field>label{color:var(--ink)}
+.roi .range-val{color:var(--primary)}
+@media (prefers-color-scheme:dark){.roi .range-val{color:#7fd8b4}}
+.roi-out{text-align:left}
+.roi-out .big{font-size:clamp(2rem,4.5vw,2.9rem);font-weight:800;letter-spacing:-.02em;line-height:1.1}
+.roi-out .big span{color:var(--primary)}
+@media (prefers-color-scheme:dark){.roi-out .big span{color:#5fd3a5}}
+.roi-out p{color:var(--muted);margin:10px 0 0;font-size:.95rem}
+
+/* FAQ + form */
+.two-col{display:grid;grid-template-columns:1fr 1fr;gap:44px;align-items:start}
+details{border-bottom:1px solid var(--line);padding:6px 0}
+summary{cursor:pointer;font-weight:700;padding:12px 28px 12px 0;position:relative;list-style:none}
+summary::-webkit-details-marker{display:none}
+summary::after{content:"+";position:absolute;right:4px;top:8px;font-size:1.3rem;color:var(--primary);font-weight:400}
+details[open] summary::after{content:"–"}
+details p{margin:0 0 16px;color:var(--muted);font-size:.96rem}
+.form-card{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);padding:30px;box-shadow:var(--shadow)}
+.form-card h3{margin:0 0 6px;font-size:1.3rem}
+.form-card .fp{color:var(--muted);margin:0 0 20px;font-size:.95rem}
+.form-card .field{margin-bottom:16px}
+.form-card label{display:block;font-weight:700;font-size:.9rem;margin-bottom:7px}
+.form-card input,.form-card select{width:100%;border:1.5px solid var(--line);background:var(--bg);color:var(--ink);border-radius:11px;padding:11px 14px}
+.form-card .btn{width:100%}
+.profile-out{display:none;margin-top:18px;background:var(--green-soft);border-radius:12px;padding:16px}
+.profile-out.show{display:block}
+.profile-out pre{white-space:pre-wrap;font-family:"IBM Plex Mono",monospace;font-size:.84rem;margin:0 0 12px;line-height:1.6}
+.profile-out .btn{width:auto;padding:10px 18px;min-height:44px}
+
+footer{margin-top:64px;border-top:1px solid var(--line);padding:26px 0 40px;color:var(--muted);font-size:.88rem}
+footer .wrap{display:flex;flex-wrap:wrap;gap:8px 30px;justify-content:space-between}
+
+/* ---------- Mobile ---------- */
+@media (max-width:860px){
+  .hero{padding-top:34px}
+  .hero-grid,.demo-grid,.roi,.two-col,.prov-grid{grid-template-columns:1fr}
+  .steps,.arch{grid-template-columns:1fr}
+  .step,.arch li{border-right:0;border-bottom:1px solid var(--line)}
+  .step:last-child,.arch li:last-child{border-bottom:0}
+  .plans{grid-template-columns:1fr}
+  .plan .who{min-height:0}
+  .timeline{grid-template-columns:1fr 1fr}
+  .demo{padding:26px 20px;border-radius:20px}
+  .roi{padding:26px 22px}
+  section{padding-top:44px}
+}
+@media (max-width:480px){
+  .timeline{grid-template-columns:1fr}
+  .cta-row{flex-direction:column;align-items:stretch}
+  .cta-row .btn{width:100%}
+}
+</style>
+</head>
+<body>
+
+<header class="hero">
+  <div class="wrap hero-grid">
+    <div>
+      <span class="eyebrow"><span class="dot"></span>30 días gratis · Sin tarjeta · Garantía de primera oportunidad</span>
+      <h1>La licitación que encaja con tu pyme, <span class="hl">antes de que cierre el plazo</span></h1>
+      <p class="lede">Cada día se publican contratos y ayudas en todo el sector público: ayuntamientos, diputaciones, gobiernos autonómicos, administración central y sus organismos y sociedades participadas. Tu agente provincial lo rastrea todo, filtra por tu sector y tu zona, y te avisa solo de lo que puedes ganar, venga del nivel que venga.</p>
+      <div class="cta-row">
+        <a class="btn btn-primary" href="#prueba">Empezar la prueba gratuita</a>
+        <a class="btn btn-ghost" href="#demo">Ver cómo filtra</a>
+      </div>
+      <p class="cta-note">Prueba de <strong>30 días sin tarjeta</strong>. Y si en ese mes no te llega ninguna oportunidad que encaje con tu perfil, <strong>seguimos gratis hasta que llegue la primera</strong>. Si te encaja, sigues desde <strong>49&nbsp;€/mes</strong>; si no, no pagas nada.</p>
+    </div>
+
+    <div class="inbox" aria-label="Ejemplo de alertas recibidas">
+      <div class="inbox-head">
+        <span class="t">Tus alertas de hoy</span>
+        <span class="when">Ejemplo ilustrativo</span>
+      </div>
+      <div class="alert-row">
+        <span class="tag">Licitación</span>
+        <div class="alert-top">
+          <span class="alert-title">Limpieza de edificios municipales</span>
+          <span class="match">94% encaje</span>
+        </div>
+        <div class="alert-meta">
+          <span class="amount">184.000&nbsp;€</span><span>Ayuntamiento · Gipuzkoa</span>
+          <span class="deadline">Cierra en 6 días</span>
+        </div>
+      </div>
+      <div class="alert-row">
+        <span class="tag ayuda">Ayuda</span>
+        <div class="alert-top">
+          <span class="alert-title">Digitalización para comercio minorista</span>
+          <span class="match">89% encaje</span>
+        </div>
+        <div class="alert-meta">
+          <span class="amount">Hasta 12.000&nbsp;€</span><span>Administración central · Toda España</span>
+          <span class="deadline ok">Cierra en 21 días</span>
+        </div>
+      </div>
+      <div class="alert-row">
+        <span class="tag">Licitación</span>
+        <div class="alert-top">
+          <span class="alert-title">Suministro de equipos informáticos</span>
+          <span class="match">86% encaje</span>
+        </div>
+        <div class="alert-meta">
+          <span class="amount">62.000&nbsp;€</span><span>Gobierno autonómico · Euskadi</span>
+          <span class="deadline ok">Cierra en 12 días</span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="wrap">
+    <div class="sources">
+      <p>Rastreamos cada día</p>
+      <ul>
+        <li>Plataforma de Contratación del Sector Público</li>
+        <li>BOE y boletines autonómicos y provinciales</li>
+        <li>Ayuntamientos, mancomunidades y consorcios</li>
+        <li>Diputaciones, cabildos y consells, y sus sociedades participadas</li>
+        <li>Gobiernos autonómicos: consejerías, agencias, hospitales, universidades y empresas públicas</li>
+        <li>Ministerios, organismos estatales y sociedades participadas del Estado</li>
+        <li>Base de Datos Nacional de Subvenciones y Funding &amp; Tenders de la UE</li>
+      </ul>
+    </div>
+  </div>
+</header>
+
+<main class="wrap">
+
+  <section aria-labelledby="como">
+    <h2 id="como">Dejar de buscar. Empezar a presentarte.</h2>
+    <p class="sub">La información pública está desperdigada entre miles de organismos de todos los niveles y cada uno la publica a su manera. El trabajo de juntarla y ordenarla lo hacemos nosotros; tú solo decides a qué te presentas.</p>
+    <div class="steps">
+      <div class="step">
+        <span class="num">01</span>
+        <h3>Defines tu perfil</h3>
+        <p>Sector, zona, importe que te interesa y palabras clave. Tardas dos minutos y puedes crear varios perfiles si tu empresa hace más de una cosa.</p>
+      </div>
+      <div class="step">
+        <span class="num">02</span>
+        <h3>Recibes solo lo que encaja</h3>
+        <p>Cada mañana, un correo con las novedades que coinciden con tu perfil, sean locales, provinciales, autonómicas o estatales: organismo, importe, plazo, requisitos y documentos de cada expediente. Siempre con enlace a la fuente oficial.</p>
+      </div>
+      <div class="step">
+        <span class="num">03</span>
+        <h3>No se te pasa ningún plazo</h3>
+        <p>Calendario de cierres y subsanaciones, aviso si cambian las bases y recordatorios antes de cada fecha límite, para que prepares la oferta con tiempo.</p>
+      </div>
+    </div>
+  </section>
+
+  <section id="provincias" aria-labelledby="prov-h">
+    <h2 id="prov-h">52 provincias, 52 agentes locales</h2>
+    <p class="sub">La cobertura es global —todo el sector público— y la ventaja está en el acento local. Cada provincia tiene su propio agente, personalizado con sus fuentes y organismos, que vigila lo local, lo provincial, lo autonómico y lo estatal que encaja con empresas de su tierra. El filtro por provincia ordena el universo, no lo recorta. Elige una provincia y mira cómo sería su agente.</p>
+    <div class="prov-grid">
+      <div class="prov-picker">
+        <label for="prov-search">Busca tu provincia</label>
+        <input id="prov-search" type="search" placeholder="Ej.: Gipuzkoa, Sevilla, A Coruña…" autocomplete="off">
+        <div class="prov-chips" id="prov-chips" role="group" aria-label="Las 52 provincias"></div>
+        <p class="prov-count" id="prov-count"></p>
+      </div>
+      <div class="prov-card" aria-live="polite">
+        <div class="prov-head">
+          <div>
+            <span class="prov-status" id="prov-status"></span>
+            <h3 id="prov-name"></h3>
+            <p class="prov-tagline" id="prov-tagline"></p>
+          </div>
+          <span class="prov-url mono" id="prov-url" title="Página pública propia dentro de la misma web"></span>
+        </div>
+        <dl class="prov-facts">
+          <div>
+            <dt>Vigila cada día</dt>
+            <dd id="prov-sources"></dd>
+          </div>
+          <div>
+            <dt>Carácter local</dt>
+            <dd id="prov-local"></dd>
+          </div>
+          <div>
+            <dt>Te avisa de</dt>
+            <dd id="prov-alerts"></dd>
+          </div>
+        </dl>
+      </div>
+    </div>
+
+    <div class="hosting">
+      <h3>¿Y dónde se aloja todo esto?</h3>
+      <p>En <strong>una sola plataforma web alojada en la nube</strong>. No son 52 webs ni 52 servidores separados: es una única web con una página pública por provincia, un motor común que hace el trabajo pesado y 52 agentes provinciales configurados sobre ese motor. Así se mantiene fácil y cada mejora llega a las 52 provincias a la vez.</p>
+      <ol class="arch">
+        <li>
+          <span class="num">1</span>
+          <h4>Una web, un alojamiento</h4>
+          <p>La página pública de cada provincia (por ejemplo <span class="mono">/gipuzkoa/</span> o <span class="mono">/sevilla/</span>) y el área privada de cada cliente viven en la misma web, pensada para que la encuentre quien busca licitaciones en su provincia.</p>
+        </li>
+        <li>
+          <span class="num">2</span>
+          <h4>Un motor común de agentes</h4>
+          <p>Detrás, los agentes rastrean cada día la Plataforma de Contratación del Sector Público, los boletines oficiales, los perfiles del contratante de cada entidad y la Base de Datos Nacional de Subvenciones. Extraen organismo, importe, plazo y requisitos, y cruzan cada oportunidad con el perfil de cada empresa. Ese motor es el mismo para todo el país y todos los niveles de la administración.</p>
+        </li>
+        <li>
+          <span class="num">3</span>
+          <h4>52 agentes, 52 configuraciones locales</h4>
+          <p>Cada agente provincial aporta lo suyo: sus fuentes y organismos locales, sus municipios, su tono, sus ejemplos y sus partners (gestorías y asociaciones de la provincia), sin perder de vista lo autonómico y lo estatal que afecta a sus empresas. Personalizar un agente es ajustar su configuración, no construir otra web.</p>
+        </li>
+      </ol>
+      <p class="rollout"><strong>Despliegue por oleadas:</strong> empezamos con un piloto de tres o cuatro provincias —las candidatas son Gipuzkoa, Bizkaia, Araba/Álava y Navarra— para afinar fuentes y tono local, y desde ahí replicamos la plantilla provincia a provincia, ajustando cada agente a su tierra antes de activarlo, hasta completar las 52.</p>
+    </div>
+  </section>
+
+  <section id="demo" aria-labelledby="demo-h">
+    <div class="demo">
+      <h2 id="demo-h">Pruébalo: configura tu alerta</h2>
+      <p class="sub">Elige sector, zona e importe y mira qué oportunidades te llegarían. Los ejemplos son ilustrativos; durante la prueba gratuita recibirías las reales de tu zona.</p>
+      <div class="demo-grid">
+        <div>
+          <div class="field">
+            <span class="flabel" id="sector-label">Tu sector</span>
+            <div class="chips" id="sector-chips" role="group" aria-labelledby="sector-label"></div>
+          </div>
+          <div class="field">
+            <span class="flabel" id="tipo-label">Qué quieres recibir</span>
+            <div class="seg" id="tipo-seg" role="group" aria-labelledby="tipo-label">
+              <button type="button" data-tipo="todo" aria-pressed="true">Todo</button>
+              <button type="button" data-tipo="licitacion" aria-pressed="false">Licitaciones</button>
+              <button type="button" data-tipo="ayuda" aria-pressed="false">Ayudas</button>
+            </div>
+          </div>
+          <div class="field">
+            <label for="zona">Zona</label>
+            <select id="zona">
+              <option value="gipuzkoa">Gipuzkoa</option>
+              <option value="euskadi">Euskadi</option>
+              <option value="espana" selected>Toda España</option>
+            </select>
+          </div>
+          <div class="field">
+            <label for="importe">Importe mínimo que te interesa: <span class="range-val" id="importe-val">0&nbsp;€</span></label>
+            <input type="range" id="importe" min="0" max="150000" step="5000" value="0">
+          </div>
+          <div class="field">
+            <label for="keyword">Palabra clave (opcional)</label>
+            <input type="text" id="keyword" placeholder="Ej.: limpieza, equipos, formación…">
+          </div>
+        </div>
+        <div>
+          <div class="results-head">
+            <span class="count" id="results-count"></span>
+            <span class="hint">Ordenadas por encaje con tu perfil</span>
+          </div>
+          <div id="results" aria-live="polite"></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section aria-labelledby="precios">
+    <h2 id="precios">Suscripción mensual, sin permanencia</h2>
+    <p class="sub">Todos los planes empiezan con 30 días gratis y sin tarjeta, con garantía de primera oportunidad: si en ese mes no recibes ninguna oportunidad que encaje con tu perfil, la prueba se amplía gratis hasta que llegue la primera. Al terminar decides si sigues; si no haces nada, no se te cobra nada.</p>
+    <div class="billing-toggle" role="group" aria-label="Periodo de facturación">
+      <button type="button" id="bill-monthly" aria-pressed="true">Mensual</button>
+      <button type="button" id="bill-annual" aria-pressed="false">Anual <span class="save">−20%</span></button>
+    </div>
+    <div class="plans">
+      <article class="plan">
+        <h3>Básico</h3>
+        <p class="who">Para autónomos y micropymes que se presentan a lo que encaja en su provincia, venga del nivel que venga.</p>
+        <div class="price"><span class="n" data-monthly="49" data-annual="39">49&nbsp;€</span><span class="per">/mes</span></div>
+        <p class="price-note" data-note>Tras los 30 días gratis</p>
+        <ul>
+          <li>1 provincia y 1 sector (CNAE), con cobertura de todos los niveles: local, provincial, autonómico y estatal</li>
+          <li>Alertas de licitaciones y ayudas con plazo</li>
+          <li>Importe, plazo y requisitos de cada convocatoria</li>
+          <li>Enlace a la fuente oficial</li>
+        </ul>
+        <a class="btn btn-ghost" href="#prueba">Probar gratis</a>
+      </article>
+      <article class="plan featured">
+        <span class="badge">El más elegido</span>
+        <h3>Pro</h3>
+        <p class="who">Para pymes que licitan en varias provincias y no quieren perder ningún plazo.</p>
+        <div class="price"><span class="n" data-monthly="99" data-annual="79">99&nbsp;€</span><span class="per">/mes</span></div>
+        <p class="price-note" data-note>Tras los 30 días gratis</p>
+        <ul>
+          <li>3 provincias y 3 sectores</li>
+          <li>Elegibilidad detallada: si encajas y por qué</li>
+          <li>Calendario de cierres y subsanaciones</li>
+          <li>Aviso de cambios en las bases</li>
+          <li>Alertas el mismo día de la publicación</li>
+        </ul>
+        <a class="btn btn-primary" href="#prueba">Probar gratis</a>
+      </article>
+      <article class="plan">
+        <h3>Asesoría</h3>
+        <p class="who">Para asesorías y gestorías que vigilan oportunidades para varias empresas cliente.</p>
+        <div class="price"><span class="n" data-monthly="199" data-annual="159">199&nbsp;€</span><span class="per">/mes</span></div>
+        <p class="price-note" data-note>Tras los 30 días gratis</p>
+        <ul>
+          <li>Varias empresas cliente</li>
+          <li>Cobertura en toda España</li>
+          <li>Informe de elegibilidad por empresa</li>
+          <li>Calendario y cambios de bases</li>
+          <li>Soporte prioritario</li>
+        </ul>
+        <a class="btn btn-ghost" href="#prueba">Probar gratis</a>
+      </article>
+    </div>
+    <p class="trial-line"><strong>Sin permanencia:</strong> cancela cuando quieras desde tu cuenta y dejas de pagar al mes siguiente. Precios sin IVA.</p>
+  </section>
+
+  <section aria-labelledby="prueba-como">
+    <h2 id="prueba-como">Así funciona la prueba gratuita</h2>
+    <p class="sub">Treinta días con alertas reales de una zona y un sector, para que veas con tus propios ojos si te llegan oportunidades que hoy se te escapan, antes de pagar nada. Y si en ese mes no aparece ninguna que encaje contigo, ampliamos la prueba gratis hasta que llegue la primera: no pagas por esperar.</p>
+    <div class="timeline">
+      <div class="tl">
+        <span class="day">Día 0</span>
+        <h3>Creas tu perfil</h3>
+        <p>Una zona y un sector. Sin tarjeta y sin compromiso.</p>
+      </div>
+      <div class="tl">
+        <span class="day">Días 1–30</span>
+        <h3>Recibes alertas reales</h3>
+        <p>Licitaciones y ayudas de tu zona y tu sector, con sus plazos.</p>
+      </div>
+      <div class="tl">
+        <span class="day">Día 27</span>
+        <h3>Te avisamos</h3>
+        <p>Un correo con el resumen de lo que te ha llegado y cuánto costaría seguir.</p>
+      </div>
+      <div class="tl">
+        <span class="day">Día 30</span>
+        <h3>Tú decides</h3>
+        <p>Si sigues, eliges plan y pagas mes a mes. Si no te ha llegado ninguna oportunidad que encaje, tu prueba se amplía gratis hasta que llegue la primera. Y si no quieres seguir, la cuenta se cierra sin cargos.</p>
+      </div>
+    </div>
+  </section>
+
+  <section aria-labelledby="roi-h">
+    <h2 id="roi-h">¿Cuánto te cuesta buscar a mano?</h2>
+    <p class="sub">Revisar boletines y perfiles del contratante cada semana consume horas de alguien de tu equipo. Compáralo con la suscripción.</p>
+    <div class="roi">
+      <div>
+        <div class="field">
+          <label for="horas">Horas a la semana buscando oportunidades: <span class="range-val" id="horas-val">4&nbsp;h</span></label>
+          <input type="range" id="horas" min="1" max="10" step="0.5" value="4">
+        </div>
+        <div class="field" style="margin-bottom:0">
+          <label for="coste">Coste de esa hora (salario + cargas): <span class="range-val" id="coste-val">25&nbsp;€</span></label>
+          <input type="range" id="coste" min="15" max="60" step="1" value="25">
+        </div>
+      </div>
+      <div class="roi-out" aria-live="polite">
+        <div class="big" id="roi-big"></div>
+        <p id="roi-text"></p>
+      </div>
+    </div>
+  </section>
+
+  <section id="prueba" aria-labelledby="faq-h">
+    <div class="two-col">
+      <div>
+        <h2 id="faq-h">Preguntas frecuentes</h2>
+        <details>
+          <summary>¿Son solo ayuntamientos y organismos locales?</summary>
+          <p>No, la cobertura es global: todo el sector público. Ayuntamientos, mancomunidades y consorcios; diputaciones provinciales, cabildos y consells insulares y sus organismos y sociedades participadas; gobiernos autonómicos con sus consejerías, agencias, hospitales, universidades y empresas públicas; y la administración central, con ministerios, organismos estatales y sociedades participadas del Estado. En resumen, cualquier entidad que sea poder adjudicador y publique en su perfil del contratante.</p>
+        </details>
+        <details>
+          <summary>¿Necesito tarjeta para la prueba gratuita?</summary>
+          <p>No. La prueba de 30 días no pide tarjeta, así que no hay ningún cobro automático al terminar. Si quieres seguir, eliges plan en ese momento.</p>
+        </details>
+        <details>
+          <summary>¿Puedo cancelar cuando quiera?</summary>
+          <p>Sí. La suscripción es mensual y sin permanencia: cancelas desde tu cuenta y no se renueva al mes siguiente.</p>
+        </details>
+        <details>
+          <summary>¿De dónde salen las oportunidades?</summary>
+          <p>De fuentes oficiales: la Plataforma de Contratación del Sector Público —donde se agrega la mayoría, aunque no todo ni todo igual de ordenado—, el BOE y los boletines autonómicos y provinciales, los perfiles del contratante de cada entidad, y la Base de Datos Nacional de Subvenciones para las ayudas. Cada alerta enlaza al anuncio oficial.</p>
+        </details>
+        <details>
+          <summary>¿Por qué un agente por provincia y no uno para toda España?</summary>
+          <p>Porque el agente provincial no recorta el universo, lo ordena. La cobertura es de todo el sector público, pero una pyme de Gipuzkoa, por ejemplo, recibe lo local, lo foral, lo autonómico y lo estatal que le encaje por sector y tamaño, con el acento y las fuentes de su tierra. Si tu empresa trabaja en varias provincias, activas el agente de cada una.</p>
+        </details>
+        <details>
+          <summary>¿Cada provincia es una web distinta?</summary>
+          <p>No. Todo vive en una sola plataforma web alojada en la nube, con una página pública por provincia y un motor común de agentes. Lo que cambia en cada agente es su configuración local: fuentes, organismos, municipios, tono y partners de su provincia.</p>
+        </details>
+        <details>
+          <summary>¿También avisáis de ayudas y subvenciones?</summary>
+          <p>Sí, están incluidas en todos los planes. Puedes recibir solo licitaciones, solo ayudas o ambas cosas, según tu perfil.</p>
+        </details>
+        <details>
+          <summary>¿Me ayudáis a preparar la oferta?</summary>
+          <p>Te damos los requisitos, la documentación que pide el expediente y los plazos. La preparación y presentación de la oferta la haces tú o tu asesoría; nosotros nos encargamos de que ninguna oportunidad se te pase.</p>
+        </details>
+        <details>
+          <summary>¿Y si en mi sector sale poco?</summary>
+          <p>Precisamente para eso está la garantía de primera oportunidad: tienes 30 días gratis y, si en ese mes no te llega ninguna oportunidad que encaje con tu perfil, ampliamos la prueba gratis hasta que llegue la primera. No pagas por un mes flojo ni por mala suerte de calendario; pagas solo cuando has visto valor real.</p>
+        </details>
+        <details>
+          <summary>¿Garantizáis que me adjudiquen el contrato o la ayuda?</summary>
+          <p>No, y desconfía de quien lo prometa. Nosotros te avisamos a tiempo con los requisitos y el enlace a la fuente oficial; la decisión final es siempre de la administración que convoca.</p>
+        </details>
+      </div>
+
+      <div class="form-card">
+        <h3>Prepara tu prueba gratuita</h3>
+        <p class="fp">Rellena tu perfil y genera tu alerta: el agente de tu provincia, con cobertura de todo el sector público, y un sector para los 30 días de prueba, sin tarjeta.</p>
+        <form id="profile-form">
+          <div class="field">
+            <label for="f-empresa">Empresa</label>
+            <input id="f-empresa" type="text" placeholder="Nombre de tu empresa" autocomplete="organization">
+          </div>
+          <div class="field">
+            <label for="f-sector">Sector principal</label>
+            <select id="f-sector"></select>
+          </div>
+          <div class="field">
+            <label for="f-zona">Tu provincia (tu agente local)</label>
+            <select id="f-zona"></select>
+          </div>
+          <div class="field">
+            <label for="f-tipo">Quiero recibir</label>
+            <select id="f-tipo">
+              <option>Licitaciones y ayudas</option>
+              <option>Solo licitaciones</option>
+              <option>Solo ayudas</option>
+            </select>
+          </div>
+          <button class="btn btn-primary" type="submit">Generar mi perfil de prueba</button>
+        </form>
+        <div class="profile-out" id="profile-out">
+          <pre id="profile-text"></pre>
+          <button class="btn btn-ghost" type="button" id="copy-profile">Copiar perfil</button>
+          <span id="copy-msg" role="status" style="margin-left:10px;font-weight:600"></span>
+        </div>
+      </div>
+    </div>
+  </section>
+
+</main>
+
+<footer>
+  <div class="wrap">
+    <span>Alertas de licitaciones y ayudas para pymes</span>
+    <span>Las oportunidades mostradas en esta página son ejemplos ilustrativos.</span>
+  </div>
+</footer>
+
+<script>
+(function(){
+  "use strict";
+  var fmt = function(n){ return n.toLocaleString("es-ES") + "\u00A0€"; };
+
+  /* ---------- 52 agentes provinciales ---------- */
+  var PROVINCES = [
+    ["Araba/Álava","Euskadi"],["Albacete","Castilla-La Mancha"],["Alicante","Comunitat Valenciana"],
+    ["Almería","Andalucía"],["Asturias","Asturias"],["Ávila","Castilla y León"],
+    ["Badajoz","Extremadura"],["Illes Balears","Illes Balears"],["Barcelona","Cataluña"],
+    ["Bizkaia","Euskadi"],["Burgos","Castilla y León"],["Cáceres","Extremadura"],
+    ["Cádiz","Andalucía"],["Cantabria","Cantabria"],["Castellón","Comunitat Valenciana"],
+    ["Ciudad Real","Castilla-La Mancha"],["Córdoba","Andalucía"],["A Coruña","Galicia"],
+    ["Cuenca","Castilla-La Mancha"],["Gipuzkoa","Euskadi"],["Girona","Cataluña"],
+    ["Granada","Andalucía"],["Guadalajara","Castilla-La Mancha"],["Huelva","Andalucía"],
+    ["Huesca","Aragón"],["Jaén","Andalucía"],["León","Castilla y León"],
+    ["Lleida","Cataluña"],["Lugo","Galicia"],["Madrid","Madrid"],
+    ["Málaga","Andalucía"],["Murcia","Murcia"],["Navarra","Navarra"],
+    ["Ourense","Galicia"],["Palencia","Castilla y León"],["Las Palmas","Canarias"],
+    ["Pontevedra","Galicia"],["La Rioja","La Rioja"],["Salamanca","Castilla y León"],
+    ["Santa Cruz de Tenerife","Canarias"],["Segovia","Castilla y León"],["Sevilla","Andalucía"],
+    ["Soria","Castilla y León"],["Tarragona","Cataluña"],["Teruel","Aragón"],
+    ["Toledo","Castilla-La Mancha"],["Valencia","Comunitat Valenciana"],["Valladolid","Castilla y León"],
+    ["Zamora","Castilla y León"],["Zaragoza","Aragón"],["Ceuta","Ceuta"],["Melilla","Melilla"]
+  ];
+  var PILOT = { "Gipuzkoa":true, "Bizkaia":true, "Araba/Álava":true, "Navarra":true };
+  var COOFICIAL = { "Euskadi":true, "Navarra":true, "Cataluña":true, "Illes Balears":true, "Comunitat Valenciana":true, "Galicia":true };
+
+  function slugify(s){
+    return s.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase()
+      .replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, "");
+  }
+  function plain(s){
+    return s.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase();
+  }
+
+  var provChipsBox = document.getElementById("prov-chips");
+  var provCount = document.getElementById("prov-count");
+  var provButtons = [];
+
+  function showProv(name, community){
+    var same = (name === community);
+    document.getElementById("prov-status").textContent =
+      PILOT[name] ? "Candidata al piloto inicial" : "Oleada de despliegue";
+    document.getElementById("prov-name").textContent = "Agente de " + name;
+    document.getElementById("prov-tagline").textContent =
+      "El agente local de las pymes de " + name + (same ? "" : " (" + community + ")");
+    document.getElementById("prov-url").textContent = "/" + slugify(name) + "/";
+    document.getElementById("prov-sources").textContent =
+      "Todo el sector público que te afecta: ayuntamientos y organismos locales de " + name +
+      ", su diputación, cabildo o consell y sus sociedades participadas, el gobierno de " + community +
+      " con sus agencias y empresas públicas, y la administración central con sus ministerios, organismos y sociedades participadas. Vía Plataforma de Contratación, boletines oficiales, perfiles del contratante y Base de Datos Nacional de Subvenciones.";
+    document.getElementById("prov-local").textContent =
+      "Ejemplos, referencias y partners de " + name +
+      " (gestorías y asociaciones de la provincia), su calendario y su ritmo, y un tono cercano, de empresa de aquí" +
+      (COOFICIAL[community] ? ", con atención a la lengua cooficial cuando la convocatoria la use." : ".");
+    document.getElementById("prov-alerts").textContent =
+      "Licitaciones y ayudas que encajen con tu sector e importe, vengan de " + name +
+      (same ? "" : ", de " + community) +
+      " o de la administración central, con organismo, plazo, requisitos y enlace a la fuente oficial. Cobertura global, filtrada para ti: sin ruido.";
+  }
+
+  PROVINCES.forEach(function(p){
+    var b = document.createElement("button");
+    b.type = "button"; b.className = "prov-chip";
+    b.setAttribute("aria-pressed", p[0] === "Gipuzkoa" ? "true" : "false");
+    b.innerHTML = p[0] + (PILOT[p[0]] ? ' <span class="pilot">· piloto</span>' : "");
+    b.addEventListener("click", function(){
+      provButtons.forEach(function(x){ x.setAttribute("aria-pressed", x === b ? "true" : "false"); });
+      showProv(p[0], p[1]);
+    });
+    provButtons.push(b);
+    provChipsBox.appendChild(b);
+  });
+  showProv("Gipuzkoa", "Euskadi");
+
+  function provCountText(visible){
+    provCount.textContent = visible === PROVINCES.length
+      ? PROVINCES.length + " agentes provinciales: uno por provincia, incluidas Ceuta y Melilla. Las marcadas como piloto son las candidatas a arrancar primero."
+      : visible + (visible === 1 ? " provincia coincide" : " provincias coinciden") + " con tu búsqueda.";
+  }
+  provCountText(PROVINCES.length);
+
+  document.getElementById("prov-search").addEventListener("input", function(e){
+    var q = plain(e.target.value.trim());
+    var visible = 0;
+    provButtons.forEach(function(b, i){
+      var match = !q || plain(PROVINCES[i][0] + " " + PROVINCES[i][1]).indexOf(q) !== -1;
+      b.style.display = match ? "" : "none";
+      if (match) visible++;
+    });
+    provCountText(visible);
+  });
+
+  /* El formulario de prueba usa el mismo listado de provincias */
+  var zonaSelect = document.getElementById("f-zona");
+  PROVINCES.forEach(function(p){
+    var o = document.createElement("option");
+    o.textContent = p[0]; o.value = p[0];
+    if (p[0] === "Gipuzkoa") o.selected = true;
+    zonaSelect.appendChild(o);
+  });
+
+  /* ---------- Demo data (ejemplos ilustrativos) ---------- */
+  var SECTORS = ["Limpieza","Informática","Construcción","Formación","Suministros","Servicios sociales","Medio ambiente","Industria","Comercio"];
+  var OPP = [
+    {t:"Limpieza de edificios municipales", tipo:"licitacion", sector:"Limpieza", zona:"gipuzkoa", zonaLabel:"Gipuzkoa", importe:184000, dias:6, cpv:"90910000", score:94},
+    {t:"Ayuda a la digitalización del comercio minorista", tipo:"ayuda", sector:"Comercio", zona:"espana", zonaLabel:"Toda España", importe:12000, dias:21, cpv:"—", score:89, ayudaLabel:"Hasta "},
+    {t:"Suministro de equipos informáticos y periféricos", tipo:"licitacion", sector:"Informática", zona:"euskadi", zonaLabel:"Euskadi", importe:62000, dias:12, cpv:"30200000", score:86},
+    {t:"Mantenimiento de zonas verdes y arbolado", tipo:"licitacion", sector:"Medio ambiente", zona:"gipuzkoa", zonaLabel:"Gipuzkoa", importe:96000, dias:9, cpv:"77310000", score:91},
+    {t:"Formación para el empleo: cursos de competencias digitales", tipo:"licitacion", sector:"Formación", zona:"euskadi", zonaLabel:"Euskadi", importe:45000, dias:15, cpv:"80500000", score:88},
+    {t:"Reforma de local municipal para centro cívico", tipo:"licitacion", sector:"Construcción", zona:"euskadi", zonaLabel:"Bizkaia", importe:240000, dias:18, cpv:"45210000", score:84},
+    {t:"Ayuda a la eficiencia energética en la industria", tipo:"ayuda", sector:"Industria", zona:"euskadi", zonaLabel:"Euskadi", importe:80000, dias:30, cpv:"—", score:90, ayudaLabel:"Hasta "},
+    {t:"Servicio de ayuda a domicilio", tipo:"licitacion", sector:"Servicios sociales", zona:"gipuzkoa", zonaLabel:"Gipuzkoa", importe:320000, dias:18, cpv:"85312000", score:93},
+    {t:"Suministro de material de oficina", tipo:"licitacion", sector:"Suministros", zona:"espana", zonaLabel:"Toda España", importe:28000, dias:7, cpv:"30190000", score:82},
+    {t:"Ayuda a la contratación de jóvenes desempleados", tipo:"ayuda", sector:"Comercio", zona:"euskadi", zonaLabel:"Euskadi", importe:9000, dias:25, cpv:"—", score:85, ayudaLabel:"Hasta "}
+  ];
+  var ZONA_COVERS = { gipuzkoa:["gipuzkoa","espana"], euskadi:["gipuzkoa","euskadi","espana"], espana:["gipuzkoa","euskadi","espana"] };
+
+  var selected = { "Limpieza":true, "Informática":true };
+  var tipo = "todo";
+
+  var chipsBox = document.getElementById("sector-chips");
+  SECTORS.forEach(function(s){
+    var b = document.createElement("button");
+    b.type = "button"; b.className = "chip"; b.textContent = s;
+    b.setAttribute("aria-pressed", selected[s] ? "true" : "false");
+    b.addEventListener("click", function(){
+      selected[s] = !selected[s];
+      b.setAttribute("aria-pressed", selected[s] ? "true" : "false");
+      render();
+    });
+    chipsBox.appendChild(b);
+  });
+
+  var segBtns = document.querySelectorAll("#tipo-seg button");
+  segBtns.forEach(function(b){
+    b.addEventListener("click", function(){
+      tipo = b.getAttribute("data-tipo");
+      segBtns.forEach(function(x){ x.setAttribute("aria-pressed", x===b ? "true" : "false"); });
+      render();
+    });
+  });
+
+  var zonaSel = document.getElementById("zona");
+  var importeRange = document.getElementById("importe");
+  var importeVal = document.getElementById("importe-val");
+  var keywordInput = document.getElementById("keyword");
+  [zonaSel, importeRange, keywordInput].forEach(function(el){
+    el.addEventListener("input", render);
+    el.addEventListener("change", render);
+  });
+
+  function render(){
+    var minImp = parseInt(importeRange.value, 10);
+    importeVal.textContent = fmt(minImp);
+    var kw = keywordInput.value.trim().toLowerCase();
+    var anySector = SECTORS.some(function(s){ return selected[s]; });
+    var covers = ZONA_COVERS[zonaSel.value];
+
+    var list = OPP.filter(function(o){
+      if (anySector && !selected[o.sector]) return false;
+      if (tipo !== "todo" && o.tipo !== tipo) return false;
+      if (covers.indexOf(o.zona) === -1) return false;
+      if (o.importe < minImp) return false;
+      if (kw && (o.t + " " + o.sector).toLowerCase().indexOf(kw) === -1) return false;
+      return true;
+    }).sort(function(a,b){ return b.score - a.score; });
+
+    var count = document.getElementById("results-count");
+    count.innerHTML = "<span>" + list.length + "</span> " +
+      (list.length === 1 ? "oportunidad de ejemplo encaja" : "oportunidades de ejemplo encajan") +
+      " con tu perfil";
+
+    var box = document.getElementById("results");
+    if (!list.length){
+      box.innerHTML = '<div class="empty"><strong>Nada con esos filtros (en los ejemplos)</strong>' +
+        'Prueba a ampliar la zona, bajar el importe mínimo o añadir otro sector. ' +
+        'En la prueba gratuita verías el volumen real de tu zona durante 30 días, con ampliación gratuita hasta tu primera oportunidad si no llega ninguna que encaje.</div>';
+      return;
+    }
+    box.innerHTML = list.map(function(o){
+      var urgent = o.dias <= 9;
+      return '<article class="result">' +
+        '<span class="tag' + (o.tipo==="ayuda" ? " ayuda" : "") + '">' + (o.tipo==="ayuda" ? "Ayuda" : "Licitación") + '</span>' +
+        '<div class="alert-top"><span class="alert-title">' + o.t + '</span>' +
+        '<span class="match">' + o.score + '% encaje</span></div>' +
+        '<div class="alert-meta"><span class="amount">' + (o.ayudaLabel||"") + fmt(o.importe) + '</span>' +
+        '<span>' + o.zonaLabel + '</span>' +
+        '<span class="deadline' + (urgent ? "" : " ok") + '">Cierra en ' + o.dias + ' días</span>' +
+        (o.cpv !== "—" ? '<span class="mono">CPV ' + o.cpv + '</span>' : '') +
+        '</div>' +
+        '<p class="why">Por qué te llega: <strong>' + o.sector + '</strong> · ' + o.zonaLabel +
+        ' · ' + (o.tipo==="ayuda" ? "ayuda" : "contrato") + ' de ' + fmt(o.importe) + '</p>' +
+        '</article>';
+    }).join("");
+  }
+  render();
+
+  /* ---------- Pricing toggle ---------- */
+  var monthlyBtn = document.getElementById("bill-monthly");
+  var annualBtn = document.getElementById("bill-annual");
+  function setBilling(annual){
+    monthlyBtn.setAttribute("aria-pressed", annual ? "false" : "true");
+    annualBtn.setAttribute("aria-pressed", annual ? "true" : "false");
+    document.querySelectorAll(".price .n").forEach(function(el){
+      el.textContent = (annual ? el.getAttribute("data-annual") : el.getAttribute("data-monthly")) + "\u00A0€";
+    });
+    document.querySelectorAll("[data-note]").forEach(function(el){
+      el.textContent = annual ? "Al mes, facturado una vez al año · tras los 30 días gratis" : "Tras los 30 días gratis";
+    });
+  }
+  monthlyBtn.addEventListener("click", function(){ setBilling(false); });
+  annualBtn.addEventListener("click", function(){ setBilling(true); });
+
+  /* ---------- ROI ---------- */
+  var horas = document.getElementById("horas"), coste = document.getElementById("coste");
+  function renderRoi(){
+    var h = parseFloat(horas.value), c = parseInt(coste.value, 10);
+    document.getElementById("horas-val").textContent = (h % 1 ? h.toLocaleString("es-ES") : h) + "\u00A0h";
+    document.getElementById("coste-val").textContent = fmt(c);
+    var monthly = Math.round(h * 4.33 * c);
+    var saving = monthly - 99;
+    var big = document.getElementById("roi-big"), text = document.getElementById("roi-text");
+    if (saving > 0){
+      big.innerHTML = "Ahorras <span>" + fmt(saving) + "/mes</span>";
+      text.textContent = "Buscar a mano te cuesta unos " + fmt(monthly) + " al mes en horas de equipo. El plan Pro son 99\u00A0€/mes tras la prueba gratuita — y además no se te escapa lo que hoy no llegas a ver.";
+    } else {
+      big.innerHTML = "Buscar a mano te cuesta <span>" + fmt(monthly) + "/mes</span>";
+      text.textContent = "Con tan pocas horas, el plan Básico (49\u00A0€/mes) ya te sale a cuenta, y la prueba gratuita de 30 días —con ampliación gratuita hasta tu primera oportunidad si no llega ninguna— te dice si en tu sector hay volumen suficiente.";
+    }
+  }
+  horas.addEventListener("input", renderRoi);
+  coste.addEventListener("input", renderRoi);
+  renderRoi();
+
+  /* ---------- Profile form ---------- */
+  var sectorSelect = document.getElementById("f-sector");
+  SECTORS.forEach(function(s){
+    var o = document.createElement("option"); o.textContent = s; sectorSelect.appendChild(o);
+  });
+  var form = document.getElementById("profile-form");
+  var out = document.getElementById("profile-out");
+  var outText = document.getElementById("profile-text");
+  form.addEventListener("submit", function(e){
+    e.preventDefault();
+    var empresa = document.getElementById("f-empresa").value.trim() || "Mi empresa";
+    outText.textContent =
+      "PRUEBA GRATUITA — 30 DÍAS, SIN TARJETA\n" +
+      "Garantía de primera oportunidad: si en 30 días no llega ninguna oportunidad que encaje, la prueba se amplía gratis hasta que llegue la primera.\n" +
+      "Empresa: " + empresa + "\n" +
+      "Sector: " + sectorSelect.value + "\n" +
+      "Provincia / agente local: " + document.getElementById("f-zona").value + "\n" +
+      "Quiero recibir: " + document.getElementById("f-tipo").value + "\n" +
+      "Alcance: todo el sector público (local, provincial, autonómico y estatal, y sus organismos y sociedades participadas)\n" +
+      "Después de la prueba: suscripción mensual sin permanencia (desde 49 €/mes).";
+    out.classList.add("show");
+    document.getElementById("copy-msg").textContent = "";
+  });
+  document.getElementById("copy-profile").addEventListener("click", function(){
+    var msg = document.getElementById("copy-msg");
+    function done(){ msg.textContent = "Copiado ✓"; }
+    if (navigator.clipboard && navigator.clipboard.writeText){
+      navigator.clipboard.writeText(outText.textContent).then(done, function(){ msg.textContent = "Selecciona el texto y cópialo"; });
+    } else {
+      var range = document.createRange(); range.selectNodeContents(outText);
+      var sel = window.getSelection(); sel.removeAllRanges(); sel.addRange(range);
+      msg.textContent = "Texto seleccionado, cópialo";
+    }
+  });
+})();
+</script>
+</body>
+</html>

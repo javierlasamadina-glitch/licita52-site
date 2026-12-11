@@ -1,0 +1,3 @@
+User-agent: *
+Allow: /
+Sitemap: https://licita52.com/sitemap.xml
