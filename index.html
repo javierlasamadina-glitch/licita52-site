@@ -624,6 +624,7 @@ footer .wrap{display:flex;flex-wrap:wrap;gap:8px 30px;justify-content:space-betw
       <div class="form-card">
         <h3>Prepara tu prueba gratuita</h3>
         <p class="fp">Déjanos tus datos y activamos tu prueba: el agente de tu provincia, con cobertura de todo el sector público, y un sector para los 30 días de prueba, sin tarjeta.</p>
+        <p class="fp" id="entidad-note" hidden></p>
         <form id="profile-form" action="https://docs.google.com/forms/d/e/1FAIpQLScP4zeJi13pSbVrXmjEYcb-07E61ekdSTuhpPkItlWxvNz_GQ/formResponse" method="post" target="licita52-hidden-frame">
           <div class="field">
             <label for="f-empresa">Empresa</label>
@@ -940,6 +941,30 @@ footer .wrap{display:flex;flex-wrap:wrap;gap:8px 30px;justify-content:space-betw
   });
   var otro = document.createElement("option"); otro.textContent = "Otro"; sectorSelect.appendChild(otro);
   var form = document.getElementById("profile-form");
+  /* Atribución por entidad: los kits Tier 1 enlazan a /?entidad=<slug>.
+     El slug se valida y, al enviar, se añade como [entidad: <slug>] al
+     campo de notas (entry.919640142), que es el que llega a la hoja de
+     registros. Sin parámetro, el formulario se comporta como siempre. */
+  var ENTIDADES = {
+    "cebek": "CEBEK", "adegi": "ADEGI", "sea": "SEA Empresas Alavesas",
+    "cen": "CEN", "anecop": "ANECOP", "ascobi": "ASCOBI-BIEBA",
+    "ascongi": "ASCONGI", "aselbi": "ASELBI", "instagi": "INSTAGI",
+    "afogasca": "AFOGASCA", "aen": "AEN",
+    "camara-gipuzkoa": "Cámara de Gipuzkoa", "camarabilbao": "Cámarabilbao",
+    "camara-alava": "Cámara de Álava", "camara-navarra": "Cámara Navarra"
+  };
+  var entidad = "";
+  try {
+    var params = new URLSearchParams(window.location.search);
+    var rawEntidad = (params.get("entidad") || params.get("utm_source") || "").toLowerCase();
+    if (/^[a-z0-9][a-z0-9-]{1,39}$/.test(rawEntidad)) entidad = rawEntidad;
+  } catch (err) { entidad = ""; }
+  if (entidad && ENTIDADES[entidad]) {
+    var entidadNote = document.getElementById("entidad-note");
+    entidadNote.textContent = "Vienes de " + ENTIDADES[entidad] +
+      ": tu prueba gratuita es la misma, sin tarjeta, y sabremos que llegas a través de tu entidad.";
+    entidadNote.hidden = false;
+  }
   var out = document.getElementById("profile-out");
   var outText = document.getElementById("profile-text");
   var submitted = false;
@@ -948,6 +973,13 @@ footer .wrap{display:flex;flex-wrap:wrap;gap:8px 30px;justify-content:space-betw
   form.addEventListener("submit", function(e){
     if (document.getElementById("f-web").value){ e.preventDefault(); return; }
     if (!form.checkValidity()){ e.preventDefault(); form.reportValidity(); return; }
+    if (entidad) {
+      var notas = document.getElementById("f-notas");
+      var marker = "[entidad: " + entidad + "]";
+      if (notas.value.indexOf(marker) === -1) {
+        notas.value = notas.value ? notas.value + "\n" + marker : marker;
+      }
+    }
     submitted = true;
     submitBtn.disabled = true;
     submitBtn.textContent = "Enviando…";
@@ -960,6 +992,7 @@ footer .wrap{display:flex;flex-wrap:wrap;gap:8px 30px;justify-content:space-betw
       "Sector: " + sectorSelect.value + "\n" +
       "Provincia / agente local: " + document.getElementById("f-zona").value + "\n" +
       "Quiero recibir: " + document.getElementById("f-tipo").value + "\n" +
+      (entidad ? "Entidad: " + (ENTIDADES[entidad] || entidad) + "\n" : "") +
       "Garantía: si en 30 días no llega ninguna oportunidad que encaje, la prueba se amplía gratis hasta la primera.";
   });
   document.getElementById("licita52-hidden-frame").addEventListener("load", function(){
